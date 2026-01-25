@@ -1,0 +1,9 @@
+fastapi
+pydantic
+sqlalchemy
+uvicorn
+pydantic-settings
+passlib[bcrypt]
+asyncpg
+greenlet
+python-multipart
