@@ -7,3 +7,4 @@ passlib[bcrypt]
 asyncpg
 greenlet
 python-multipart
+pandas
