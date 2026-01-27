@@ -3,8 +3,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..db.session import get_db
 from ..services.manager_service import get_unique_customers_count, get_loyal_customers, get_top_products_dense
 from ..schemas.manager import UniqueCustomersResponse, LoyalCustomersResponse, TopProductsResponse
+from .deps import get_current_user_with_scope
 
-router = APIRouter(prefix="/manager", tags=["manager"])
+router = APIRouter(prefix="/manager", tags=["manager"], dependencies=[Depends(get_current_user_with_scope)])
 
 @router.get("/customers/unique-count",
             status_code=status.HTTP_200_OK,
