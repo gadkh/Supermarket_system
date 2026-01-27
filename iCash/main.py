@@ -6,19 +6,23 @@ from app.routers.manager import router as manager_route
 from app.routers.auth import router as auth_route
 from app.db.session import engine, Base, AsyncSessionLocal
 from app.db.seed import seed_database
+from app.core.logger import setup_logging
+import logging
 from contextlib import asynccontextmanager
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("Connecting to engine to create tables...")
+    setup_logging()
+    logger = logging.getLogger("iCash.main")
+    logger.info("Connecting to engine to create tables...")
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    print("Tables created successfully!")
+    logger.info("Tables created successfully!")
 
     async with AsyncSessionLocal() as session:
         await seed_database(session)
-    print("Seed process completed successfully.")
+    logger.info("Seed process completed successfully.")
     yield
 
 app = FastAPI(title="Supermarket_system",

@@ -3,6 +3,8 @@ from fastapi.security import OAuth2PasswordRequestForm
 from ..services.auth_service import create_access_token
 from ..schemas.auth import Token
 from ..core.config import settings
+import logging
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -20,7 +22,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
             "access_token": access_token,
             "token_type": "bearer"
         }
-
+    logger.error("Invalid username or password")
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid username or password",
