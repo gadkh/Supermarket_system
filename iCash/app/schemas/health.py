@@ -3,7 +3,6 @@ from pydantic import BaseModel, ConfigDict
 
 class HealthCheck(BaseModel):
     status: str
-    # service: str
 
 
 class PingResponse(BaseModel):
