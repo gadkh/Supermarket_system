@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from app.routers.health import router as alive_route
 from app.routers.purchase import router as purchase_route
 from app.routers.manager import router as manager_route
@@ -22,6 +23,15 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Supermarket_system",
               lifespan=lifespan)
+
+# CORS configuration for iCash-UI
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(auth_route)
 app.include_router(alive_route)

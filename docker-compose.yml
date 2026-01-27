@@ -42,5 +42,17 @@ services:
       - ACCESS_TOKEN_EXPIRE_MINUTES=60
       - ADMIN_USERNAME=admin
       - ADMIN_PASSWORD=admin123
+  
+  ui:
+    image: nginx:alpine
+    container_name: iCash_ui
+    restart: always
+    ports:
+      - "3000:80"
+    volumes:
+      - ./iCash-UI:/usr/share/nginx/html:ro
+    depends_on:
+      - app
+
 volumes:
   db_data:
