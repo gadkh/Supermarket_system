@@ -34,8 +34,7 @@ const elements = {
     serviceHealthValue: document.getElementById('serviceHealthValue'),
     dbStatusValue: document.getElementById('dbStatusValue'),
     recentPurchasesValue: document.getElementById('recentPurchasesValue'),
-    topProductsList: document.getElementById('topProductsList'),
-    refreshTopProducts: document.getElementById('refreshTopProducts'),
+
 
     checkoutForm: document.getElementById('checkoutForm'),
     itemsGrid: document.getElementById('itemsGrid'),
@@ -330,7 +329,6 @@ async function checkServiceHealth() {
 }
 
 async function loadDashboardData() {
-    loadTopProducts();
     loadRecentPurchasesCount();
 }
 
@@ -343,35 +341,7 @@ async function loadRecentPurchasesCount() {
     }
 }
 
-async function loadTopProducts() {
-    showLoading(elements.topProductsList);
 
-    try {
-        const data = await apiRequest('/manager/products/top-selling', { useManagerAuth: state.isManagerAuthenticated });
-        const products = data.top_products || [];
-
-        if (products.length === 0) {
-            showEmptyState(elements.topProductsList, 'No product data available');
-            return;
-        }
-
-        elements.topProductsList.innerHTML = products.map((product, index) => {
-            const rankClass = index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : '';
-            return `
-                <div class="product-card">
-                    <div class="product-rank ${rankClass}">#${product.rank}</div>
-                    <div class="product-info">
-                        <h4>${product.name}</h4>
-                        <p>${product.sales_count} sales</p>
-                    </div>
-                </div>
-            `;
-        }).join('');
-
-    } catch (error) {
-        showEmptyState(elements.topProductsList, 'Login as manager to view product analytics');
-    }
-}
 
 
 function initializeCheckoutForm() {
@@ -652,7 +622,7 @@ function initializeEventListeners() {
         tab.addEventListener('click', () => switchTab(tab.dataset.tab));
     });
 
-    elements.refreshTopProducts.addEventListener('click', loadTopProducts);
+
 
     elements.checkoutForm.addEventListener('submit', handleCheckout);
     elements.newCheckoutBtn.addEventListener('click', resetCheckout);
