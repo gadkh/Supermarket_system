@@ -8,9 +8,9 @@ from uuid import uuid4
 from datetime import datetime
 
 
-async def get_purchase_history(db: AsyncSession, limit: int = 20):
+async def get_purchase_history(db: AsyncSession, limit: int = 20, offset: int = 0):
     result = await db.execute(
-        select(Purchase).order_by(Purchase.timestamp.desc()).limit(limit)
+        select(Purchase).order_by(Purchase.timestamp.desc()).limit(limit).offset(offset)
     )
     return result.scalars().all()
 

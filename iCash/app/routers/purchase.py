@@ -1,4 +1,4 @@
-from fastapi import APIRouter, status, HTTPException, Depends
+from fastapi import APIRouter, status, HTTPException, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from ..db.session import get_db
 from ..schemas.purchase import PurchaseResponse, PurchaseCreate
@@ -7,9 +7,11 @@ from ..services.purchase_service import get_purchase_history, process_checkout
 router = APIRouter(prefix="/purchase", tags=["purchase"])
 
 @router.get("/history", status_code=status.HTTP_200_OK, response_model=list[PurchaseResponse])
-async def purchase_history(db: AsyncSession = Depends(get_db)):
+async def purchase_history(db: AsyncSession = Depends(get_db),
+                           limit: int = Query(10, ge=1, le=100),
+                           offset: int = Query(0, ge=0)):
     try:
-        result = await get_purchase_history(db)
+        result = await get_purchase_history(db, limit=limit, offset=offset)
         return result
     except Exception as e:
         await db.rollback()
