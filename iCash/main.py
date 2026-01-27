@@ -1,11 +1,11 @@
 from fastapi import FastAPI
-from iCash.app.routers.health import router as alive_route
-from iCash.app.routers.purchase import router as purchase_route
-from iCash.app.routers.manager import router as manager_route
-from iCash.app.routers.auth import router as auth_route
+from app.routers.health import router as alive_route
+from app.routers.purchase import router as purchase_route
+from app.routers.manager import router as manager_route
+from app.routers.auth import router as auth_route
+from app.db.session import engine, Base, AsyncSessionLocal
+from app.db.seed import seed_database
 from contextlib import asynccontextmanager
-from iCash.app.db.session import engine, Base, AsyncSessionLocal
-from iCash.app.db.seed import seed_database
 
 
 @asynccontextmanager
