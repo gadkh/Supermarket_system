@@ -3,6 +3,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..db.session import get_db
 from ..schemas.purchase import PurchaseResponse, PurchaseCreate
 from ..services.purchase_service import get_purchase_history, process_checkout
+import logging
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/purchase", tags=["purchase"])
 
@@ -28,5 +30,5 @@ async def checkout(data: PurchaseCreate, db: AsyncSession = Depends(get_db)):
 
     except Exception as e:
         await db.rollback()
-        print(f"Unexpected error: {e}")
+        logger.info(f"Unexpected error: {e}")
         raise HTTPException(status_code=500, detail=f"An internal server error occurred: {str(e)}")

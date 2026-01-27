@@ -2,6 +2,8 @@ from fastapi import Depends, HTTPException, status, Security
 from fastapi.security import OAuth2PasswordBearer, SecurityScopes
 from jose import JWTError, jwt
 from ..services.auth_service import SECRET_KEY, ALGORITHM
+import logging
+logger = logging.getLogger(__name__)
 
 oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl="auth/login",
@@ -37,4 +39,5 @@ async def get_current_user_with_scope(
                 )
         return payload
     except JWTError:
+        logger.error("Invalid token")
         raise credentials_exception
