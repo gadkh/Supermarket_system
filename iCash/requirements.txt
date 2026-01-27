@@ -11,3 +11,5 @@ pandas
 python-jose[cryptography]
 passlib[bcrypt]
 pydantic-settings
+pytest
+pytest-asyncio
