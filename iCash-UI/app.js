@@ -1,4 +1,14 @@
 
+window.onerror = function (message, source, lineno, colno, error) {
+    console.error('Global error:', message, source, lineno, colno, error);
+    return true;
+};
+
+window.addEventListener('unhandledrejection', function (event) {
+    console.error('Unhandled promise rejection:', event.reason);
+    event.preventDefault();
+});
+
 const CONFIG = {
     API_BASE_URL: 'http://localhost:8000',
     AVAILABLE_ITEMS: [
@@ -295,9 +305,22 @@ function switchTab(tabName) {
 
 
 function initializeDashboard() {
-    checkServiceHealth();
+    checkServiceHealthWithRetry();
     loadDashboardData();
     initializeCheckoutForm();
+}
+
+async function checkServiceHealthWithRetry(retries = 3) {
+    for (let i = 0; i < retries; i++) {
+        try {
+            await checkServiceHealth();
+            return;
+        } catch (e) {
+            if (i < retries - 1) {
+                await new Promise(r => setTimeout(r, 2000 * (i + 1)));
+            }
+        }
+    }
 }
 
 async function checkServiceHealth() {
@@ -662,11 +685,25 @@ function initializeEventListeners() {
 
 
 document.addEventListener('DOMContentLoaded', async () => {
-    initializeEventListeners();
+    try {
+        initializeEventListeners();
 
-    initializeDashboard();
+        initializeDashboard();
 
-    if (state.managerToken) {
-        await verifyManagerToken();
+        if (state.managerToken) {
+            await verifyManagerToken();
+        }
+    } catch (error) {
+        console.error('Application initialization error:', error);
+        const container = document.getElementById('appContainer');
+        if (container) {
+            container.innerHTML = `
+                <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;padding:2rem;">
+                    <h2 style="color:var(--color-text-primary);margin-bottom:1rem;">Unable to initialize application</h2>
+                    <p style="color:var(--color-text-secondary);margin-bottom:1.5rem;">The backend service may still be starting up. Please wait a moment and try again.</p>
+                    <button onclick="location.reload()" style="padding:0.75rem 2rem;border-radius:12px;border:none;background:var(--gradient-primary);color:white;font-weight:600;cursor:pointer;">Retry</button>
+                </div>
+            `;
+        }
     }
 });

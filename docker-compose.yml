@@ -2,6 +2,11 @@ services:
   db:
     image: postgres:15-alpine
     restart: always
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
@@ -21,16 +26,24 @@ services:
     ports:
       - "5050:80"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
   app:
     build: iCash
     container_name: iCash_backend
     restart: always
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f http://localhost:8000/alive || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     ports:
       - "8000:8000"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
@@ -42,7 +55,7 @@ services:
       - ACCESS_TOKEN_EXPIRE_MINUTES=60
       - ADMIN_USERNAME=admin
       - ADMIN_PASSWORD=admin123
-  
+
   ui:
     image: nginx:alpine
     container_name: iCash_ui
@@ -52,7 +65,8 @@ services:
     volumes:
       - ./iCash-UI:/usr/share/nginx/html:ro
     depends_on:
-      - app
+      app:
+        condition: service_healthy
 
 volumes:
   db_data:
