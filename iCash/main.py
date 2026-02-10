@@ -11,18 +11,33 @@ import logging
 from contextlib import asynccontextmanager
 
 
+import asyncio
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     setup_logging()
     logger = logging.getLogger("iCash.main")
-    logger.info("Connecting to engine to create tables...")
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    logger.info("Tables created successfully!")
 
-    async with AsyncSessionLocal() as session:
-        await seed_database(session)
-    logger.info("Seed process completed successfully.")
+    max_retries = 5
+    for attempt in range(1, max_retries + 1):
+        try:
+            logger.info(f"Connecting to database (attempt {attempt}/{max_retries})...")
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
+            logger.info("Tables created successfully!")
+
+            async with AsyncSessionLocal() as session:
+                await seed_database(session)
+            logger.info("Seed process completed successfully.")
+            break
+        except Exception as e:
+            if attempt < max_retries:
+                wait_time = 2 ** attempt
+                logger.warning(f"Database not ready: {e}. Retrying in {wait_time}s...")
+                await asyncio.sleep(wait_time)
+            else:
+                logger.error(f"Failed to connect to database after {max_retries} attempts: {e}")
+                raise
     yield
 
 app = FastAPI(title="Supermarket_system",
